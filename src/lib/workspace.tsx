@@ -5,7 +5,8 @@ import type { Tables } from "@/integrations/supabase/types";
 import { claimPendingInvite } from "@/lib/invites";
 
 export type Company = Tables<"companies">;
-export type Membership = { role: string; full_name: string | null; company: Company };
+export type Membership = { role: string; full_name: string | null; branch_scoped: boolean; company: Company };
+export type BranchAssignment = { branch_id: string; company_id: string; role: Tables<"branch_members">["role"]; branch: Pick<Tables<"branches">, "id" | "name" | "status"> };
 
 type Ctx = {
   memberships: Membership[];
@@ -14,6 +15,9 @@ type Ctx = {
   canEdit: boolean;
   userEmail: string | null;
   userName: string | null;
+  branchRole: string | null;
+  branchAssignments: BranchAssignment[];
+  isBranchScoped: boolean;
   switchCompany: (id: string) => void;
   loading: boolean;
 };
@@ -51,21 +55,30 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     queryFn: async () => {
       await ensurePendingCompany();
       const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Sign in to load your workspace.");
       const { data, error } = await supabase
         .from("company_members")
-        .select("role, full_name, company:companies(*)")
-        .eq("user_id", user!.id);
+        .select("role, full_name, branch_scoped, company:companies(*)")
+        .eq("user_id", user.id);
       if (error) throw error;
+      const { data: assignments, error: assignmentError } = await supabase
+        .from("branch_members")
+        .select("branch_id, company_id, role, branch:branches(id,name,status)")
+        .eq("user_id", user.id);
+      if (assignmentError) throw assignmentError;
       return {
         email: user?.email ?? null,
         name: (user?.user_metadata?.["full_name"] as string) ?? null,
         memberships: (data ?? []) as unknown as Membership[],
+        branchAssignments: (assignments ?? []) as unknown as BranchAssignment[],
       };
     },
   });
 
   const memberships = q.data?.memberships ?? [];
   const current = memberships.find((m) => m.company.id === activeId) ?? memberships[0] ?? null;
+  const branchAssignments = q.data?.branchAssignments.filter((assignment) => assignment.company_id === current?.company.id) ?? [];
+  const branchScoped = current?.branch_scoped === true;
   const value: Ctx = {
     memberships,
     company: current?.company ?? null,
@@ -73,6 +86,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     canEdit: ["owner", "admin", "manager"].includes(current?.role ?? ""),
     userEmail: q.data?.email ?? null,
     userName: current?.full_name ?? q.data?.name ?? null,
+    branchRole: branchAssignments.find((assignment) => assignment.role === "admin")?.role ?? branchAssignments[0]?.role ?? null,
+    branchAssignments,
+    isBranchScoped: branchScoped,
     loading: q.isLoading,
     switchCompany: (id) => {
       localStorage.setItem(KEY, id);

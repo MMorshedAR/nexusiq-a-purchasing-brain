@@ -21,6 +21,8 @@ import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppSectionRouteImport } from './routes/_authenticated/app.$section'
 import { Route as AuthenticatedAppActivityRouteImport } from './routes/_authenticated/app.activity'
 import { Route as AuthenticatedAppBillingRouteImport } from './routes/_authenticated/app.billing'
+import { Route as AuthenticatedAppBranchMonitoringRouteImport } from './routes/_authenticated/app.branch-monitoring'
+import { Route as AuthenticatedAppBranchesRouteImport } from './routes/_authenticated/app.branches'
 import { Route as AuthenticatedAppCashFlowRouteImport } from './routes/_authenticated/app.cash-flow'
 import { Route as AuthenticatedAppCommandCenterRouteImport } from './routes/_authenticated/app.command-center'
 import { Route as AuthenticatedAppCompanyProfileRouteImport } from './routes/_authenticated/app.company-profile'
@@ -102,6 +104,18 @@ const AuthenticatedAppBillingRoute = AuthenticatedAppBillingRouteImport.update({
   path: '/billing',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppBranchMonitoringRoute =
+  AuthenticatedAppBranchMonitoringRouteImport.update({
+    id: '/branch-monitoring',
+    path: '/branch-monitoring',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppBranchesRoute =
+  AuthenticatedAppBranchesRouteImport.update({
+    id: '/branches',
+    path: '/branches',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppCashFlowRoute =
   AuthenticatedAppCashFlowRouteImport.update({
     id: '/cash-flow',
@@ -227,6 +241,8 @@ export interface FileRoutesByFullPath {
   '/app/$section': typeof AuthenticatedAppSectionRoute
   '/app/activity': typeof AuthenticatedAppActivityRoute
   '/app/billing': typeof AuthenticatedAppBillingRoute
+  '/app/branch-monitoring': typeof AuthenticatedAppBranchMonitoringRoute
+  '/app/branches': typeof AuthenticatedAppBranchesRoute
   '/app/cash-flow': typeof AuthenticatedAppCashFlowRoute
   '/app/command-center': typeof AuthenticatedAppCommandCenterRoute
   '/app/company-profile': typeof AuthenticatedAppCompanyProfileRoute
@@ -259,6 +275,8 @@ export interface FileRoutesByTo {
   '/app/$section': typeof AuthenticatedAppSectionRoute
   '/app/activity': typeof AuthenticatedAppActivityRoute
   '/app/billing': typeof AuthenticatedAppBillingRoute
+  '/app/branch-monitoring': typeof AuthenticatedAppBranchMonitoringRoute
+  '/app/branches': typeof AuthenticatedAppBranchesRoute
   '/app/cash-flow': typeof AuthenticatedAppCashFlowRoute
   '/app/command-center': typeof AuthenticatedAppCommandCenterRoute
   '/app/company-profile': typeof AuthenticatedAppCompanyProfileRoute
@@ -294,6 +312,8 @@ export interface FileRoutesById {
   '/_authenticated/app/$section': typeof AuthenticatedAppSectionRoute
   '/_authenticated/app/activity': typeof AuthenticatedAppActivityRoute
   '/_authenticated/app/billing': typeof AuthenticatedAppBillingRoute
+  '/_authenticated/app/branch-monitoring': typeof AuthenticatedAppBranchMonitoringRoute
+  '/_authenticated/app/branches': typeof AuthenticatedAppBranchesRoute
   '/_authenticated/app/cash-flow': typeof AuthenticatedAppCashFlowRoute
   '/_authenticated/app/command-center': typeof AuthenticatedAppCommandCenterRoute
   '/_authenticated/app/company-profile': typeof AuthenticatedAppCompanyProfileRoute
@@ -329,6 +349,8 @@ export interface FileRouteTypes {
     | '/app/$section'
     | '/app/activity'
     | '/app/billing'
+    | '/app/branch-monitoring'
+    | '/app/branches'
     | '/app/cash-flow'
     | '/app/command-center'
     | '/app/company-profile'
@@ -361,6 +383,8 @@ export interface FileRouteTypes {
     | '/app/$section'
     | '/app/activity'
     | '/app/billing'
+    | '/app/branch-monitoring'
+    | '/app/branches'
     | '/app/cash-flow'
     | '/app/command-center'
     | '/app/company-profile'
@@ -395,6 +419,8 @@ export interface FileRouteTypes {
     | '/_authenticated/app/$section'
     | '/_authenticated/app/activity'
     | '/_authenticated/app/billing'
+    | '/_authenticated/app/branch-monitoring'
+    | '/_authenticated/app/branches'
     | '/_authenticated/app/cash-flow'
     | '/_authenticated/app/command-center'
     | '/_authenticated/app/company-profile'
@@ -512,6 +538,20 @@ declare module '@tanstack/react-router' {
       path: '/billing'
       fullPath: '/app/billing'
       preLoaderRoute: typeof AuthenticatedAppBillingRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/branch-monitoring': {
+      id: '/_authenticated/app/branch-monitoring'
+      path: '/branch-monitoring'
+      fullPath: '/app/branch-monitoring'
+      preLoaderRoute: typeof AuthenticatedAppBranchMonitoringRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/branches': {
+      id: '/_authenticated/app/branches'
+      path: '/branches'
+      fullPath: '/app/branches'
+      preLoaderRoute: typeof AuthenticatedAppBranchesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/cash-flow': {
@@ -661,6 +701,8 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppSectionRoute: typeof AuthenticatedAppSectionRoute
   AuthenticatedAppActivityRoute: typeof AuthenticatedAppActivityRoute
   AuthenticatedAppBillingRoute: typeof AuthenticatedAppBillingRoute
+  AuthenticatedAppBranchMonitoringRoute: typeof AuthenticatedAppBranchMonitoringRoute
+  AuthenticatedAppBranchesRoute: typeof AuthenticatedAppBranchesRoute
   AuthenticatedAppCashFlowRoute: typeof AuthenticatedAppCashFlowRoute
   AuthenticatedAppCommandCenterRoute: typeof AuthenticatedAppCommandCenterRoute
   AuthenticatedAppCompanyProfileRoute: typeof AuthenticatedAppCompanyProfileRoute
@@ -688,6 +730,8 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppSectionRoute: AuthenticatedAppSectionRoute,
   AuthenticatedAppActivityRoute: AuthenticatedAppActivityRoute,
   AuthenticatedAppBillingRoute: AuthenticatedAppBillingRoute,
+  AuthenticatedAppBranchMonitoringRoute: AuthenticatedAppBranchMonitoringRoute,
+  AuthenticatedAppBranchesRoute: AuthenticatedAppBranchesRoute,
   AuthenticatedAppCashFlowRoute: AuthenticatedAppCashFlowRoute,
   AuthenticatedAppCommandCenterRoute: AuthenticatedAppCommandCenterRoute,
   AuthenticatedAppCompanyProfileRoute: AuthenticatedAppCompanyProfileRoute,

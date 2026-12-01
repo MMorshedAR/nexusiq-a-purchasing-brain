@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/app")({
 });
 
 function Shell() {
-  const { company, loading } = useWorkspace();
+  const { company, loading, isBranchScoped, branchRole } = useWorkspace();
   const { language, setLanguage, t } = useLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [cmd, setCmd] = useState(false);
@@ -49,11 +49,18 @@ function Shell() {
       <Sidebar collapsible="icon">
         <SidebarHeader className="px-3 py-4"><Link to="/app"><Logo className="text-sidebar-accent-foreground" /></Link></SidebarHeader>
         <SidebarContent>
-          {navGroups.map((g) => (
+          {navGroups.map((g) => {
+            const items = g.items.filter((item) => {
+              if (!isBranchScoped) return true;
+              if (["branch-monitoring", "employees", "warehouses"].includes(item.slug)) return true;
+              return item.slug === "payroll" && branchRole === "admin";
+            });
+            if (!items.length) return null;
+            return (
             <SidebarGroup key={g.label}>
               <SidebarGroupLabel>{t(g.label)}</SidebarGroupLabel>
               <SidebarMenu>
-                {g.items.map((it) => {
+                {items.map((it) => {
                   const active = it.slug ? pathname.startsWith(it.to) : pathname === "/app" || pathname === "/app/";
                   return (
                     <SidebarMenuItem key={it.slug}>
@@ -69,7 +76,7 @@ function Shell() {
                 })}
               </SidebarMenu>
             </SidebarGroup>
-          ))}
+          );})}
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
