@@ -27,6 +27,7 @@ export type Database = {
           id: string
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string | null
@@ -78,6 +79,7 @@ export type Database = {
           role: Database["public"]["Enums"]["branch_access_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           branch_id: string
           company_id: string
@@ -127,6 +129,7 @@ export type Database = {
           phone: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           branch_code: string
@@ -169,17 +172,18 @@ export type Database = {
           company_id: string
           created_at: string
           id: string
-          parts: Json
+          parts: NonNullable<Json>
           role: string
           thread_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_message_id?: string | null
           company_id: string
           created_at?: string
           id?: string
-          parts?: Json
+          parts?: NonNullable<Json>
           role: string
           thread_id: string
           user_id: string
@@ -189,7 +193,7 @@ export type Database = {
           company_id?: string
           created_at?: string
           id?: string
-          parts?: Json
+          parts?: NonNullable<Json>
           role?: string
           thread_id?: string
           user_id?: string
@@ -220,6 +224,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -266,6 +271,7 @@ export type Database = {
           tax_id: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           business_type?: string | null
@@ -316,6 +322,7 @@ export type Database = {
           role: Database["public"]["Enums"]["company_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           branch_scoped?: boolean
           company_id: string
@@ -358,6 +365,7 @@ export type Database = {
           employee_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           allowances?: number
           basic_salary?: number
@@ -413,6 +421,7 @@ export type Database = {
           phone: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           branch_id: string
@@ -475,6 +484,7 @@ export type Database = {
           updated_at: string
           warehouse_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           id?: string
@@ -549,6 +559,7 @@ export type Database = {
           salary_period: string
           transaction_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           allowances?: number
           basic_salary: number
@@ -561,7 +572,7 @@ export type Database = {
           employee_id: string
           id?: string
           manually_recorded?: boolean
-          net_salary?: number | null
+          net_salary?: never
           payment_date?: string | null
           payment_method?: string | null
           payment_status?: string
@@ -580,7 +591,7 @@ export type Database = {
           employee_id?: string
           id?: string
           manually_recorded?: boolean
-          net_salary?: number | null
+          net_salary?: never
           payment_date?: string | null
           payment_method?: string | null
           payment_status?: string
@@ -606,6 +617,7 @@ export type Database = {
           quantity: number
           unit_cost: number
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           id?: string
@@ -676,6 +688,7 @@ export type Database = {
           unit: string
           unit_cost: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           company_id: string
@@ -747,6 +760,7 @@ export type Database = {
           supplier_id: string | null
           warehouse_id: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           branch_id?: string | null
@@ -834,6 +848,7 @@ export type Database = {
           quantity: number
           sale_date: string
         }
+        ComputedFields: never
         Insert: {
           branch_id?: string | null
           company_id: string
@@ -896,11 +911,12 @@ export type Database = {
           unit_price: number
           warehouse_id: string
         }
+        ComputedFields: never
         Insert: {
           branch_id: string
           company_id: string
           id?: string
-          line_total?: number | null
+          line_total?: never
           product_id: string
           quantity: number
           transaction_id: string
@@ -912,7 +928,7 @@ export type Database = {
           branch_id?: string
           company_id?: string
           id?: string
-          line_total?: number | null
+          line_total?: never
           product_id?: string
           quantity?: number
           transaction_id?: string
@@ -982,6 +998,7 @@ export type Database = {
           total_amount: number
           transaction_date: string
         }
+        ComputedFields: never
         Insert: {
           branch_id: string
           company_id: string
@@ -1030,6 +1047,7 @@ export type Database = {
           payment_terms: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           contact_name?: string | null
@@ -1078,6 +1096,7 @@ export type Database = {
           status: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           branch_id?: string | null
           branch_role?: Database["public"]["Enums"]["branch_access_role"] | null
@@ -1131,6 +1150,7 @@ export type Database = {
           location: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           branch_id?: string | null
           capacity_units?: number | null
