@@ -51,7 +51,7 @@ function Employees() {
     },
   });
   const branches = branchesQuery.data ?? [];
-  const allowedBranches = role === "owner" ? branches : branches.filter((branch) => branchAssignments.some((assignment) => assignment.branch_id === branch.id));
+  const allowedBranches = role === "owner" ? branches : branches.filter((branch) => branchAssignments.some((assignment) => assignment.branch_id === branch.id && assignment.role === "admin"));
   const branchNames = new Map(branches.map((branch) => [branch.id, branch.name]));
   const employees = useMemo(() => (employeesQuery.data ?? []).filter((employee) => {
     const text = `${employee.full_name} ${employee.employee_code} ${employee.email ?? ""} ${employee.department ?? ""} ${employee.designation ?? ""}`.toLowerCase();

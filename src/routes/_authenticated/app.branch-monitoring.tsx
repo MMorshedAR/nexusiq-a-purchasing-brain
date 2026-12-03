@@ -41,7 +41,6 @@ function BranchMonitoring() {
           activeEmployees: branchEmployees.filter((employee) => employee.employment_status === "active").length,
           employeeTotal: branchEmployees.length,
           warehouseCount: branchWarehouses.length,
-          stockUnits: 0,
           orderCount: branchOrders.length,
           openOrders: branchOrders.filter((order) => order.status === "draft" || order.status === "approved").length,
           salesCount: branchSales.length,

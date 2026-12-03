@@ -52,7 +52,7 @@ function Payroll() {
     },
   });
   const branches = branchesQuery.data ?? [];
-  const availableBranches = role === "owner" ? branches : branches.filter((branch) => branchAssignments.some((assignment) => assignment.branch_id === branch.id));
+  const availableBranches = role === "owner" ? branches : branches.filter((branch) => branchAssignments.some((assignment) => assignment.branch_id === branch.id && assignment.role === "admin"));
   const activeBranchId = availableBranches.some((branch) => branch.id === branchId) ? branchId : availableBranches[0]?.id ?? "";
   const employeesQuery = useQuery({
     queryKey: ["payroll-employees", company?.id, activeBranchId], enabled: !!company && authorized && !!activeBranchId,
