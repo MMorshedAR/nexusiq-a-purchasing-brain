@@ -52,13 +52,13 @@ export const Route = createFileRoute("/api/chat")({
       const uiMessages: UIMessage[] = (savedRows ?? []).map((row) => ({
         id: row.client_message_id ?? row.id,
         role: row.role as "user" | "assistant",
-        parts: row.parts as UIMessage["parts"],
+        parts: row.parts as unknown as UIMessage["parts"],
       }));
       const alreadySaved = uiMessages.some((item) => item.id === latestUserMessage.id && item.role === "user");
       if (!alreadySaved) uiMessages.push(latestUserMessage);
       const { error: userSaveError } = await db.from("chat_messages").upsert({
         thread_id: thread.id, company_id: thread.company_id, user_id: userId, client_message_id: latestUserMessage.id,
-        role: "user", parts: latestUserMessage.parts as unknown as Json,
+        role: "user", parts: latestUserMessage.parts as unknown as NonNullable<Json>,
       }, { onConflict: "thread_id,client_message_id" });
       if (userSaveError) return Response.json({ error: "Your message could not be saved. Please try again." }, { status: 500 });
       const text = latestText;
@@ -89,7 +89,7 @@ export const Route = createFileRoute("/api/chat")({
         if (isAborted || isCancelled || responseMessage.role !== "assistant") return;
         const { error } = await db.from("chat_messages").upsert({
           thread_id: thread.id, company_id: thread.company_id, user_id: userId, client_message_id: responseMessage.id,
-          role: "assistant", parts: responseMessage.parts as unknown as Json,
+          role: "assistant", parts: responseMessage.parts as unknown as NonNullable<Json>,
         }, { onConflict: "thread_id,client_message_id" });
         if (error) console.error("Unable to save Nexus AI response", error.message);
         const { error: updateError } = await db.from("chat_threads").update({ updated_at: new Date().toISOString() }).eq("id", thread.id).eq("user_id", userId);

@@ -23,7 +23,7 @@ function CashFlow() {
   const plan = useQuery({ queryKey: ["planning", company?.id], enabled: !!company, queryFn: () => loadPlanning(company!.id) });
   const pos = useQuery({
     queryKey: ["pos-open", company?.id], enabled: !!company,
-    queryFn: async () => (await supabase.from("purchase_orders").select("po_number, status, order_date, expected_date, items:po_items(quantity, unit_cost)").eq("company_id", company!.id).in("status", ["draft", "approved"])).data ?? [],
+    queryFn: async () => (await supabase.from("purchase_orders").select("po_number, status, order_date, expected_date, items:po_items!po_items_po_id_fkey(quantity, unit_cost)").eq("company_id", company!.id).in("status", ["draft", "approved"])).data ?? [],
   });
   const [openingStr, setOpening] = useState("");
   const opening = Number(openingStr || company?.monthly_budget || 0);

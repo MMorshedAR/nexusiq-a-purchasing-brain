@@ -1201,6 +1201,19 @@ export type Database = {
           invited_email: string
         }[]
       }
+      branch_workspace_summary: {
+        Args: { _company: string }
+        Returns: {
+          business_type: string
+          company_id: string
+          country: string
+          created_at: string
+          created_by: string
+          currency: string
+          name: string
+          slug: string
+        }[]
+      }
       can_edit_branch: {
         Args: { _branch: string; _company: string }
         Returns: boolean

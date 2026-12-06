@@ -12,9 +12,14 @@ export function calculateNetSalaryCents(
   bonuses: number | string,
   deductions: number | string,
 ): number {
-  const amounts = [basic, allowances, bonuses, deductions].map(decimalToCents);
-  if (amounts.some((amount) => amount < 0)) throw new Error("Salary amounts cannot be negative.");
-  return amounts[0] + amounts[1] + amounts[2] - amounts[3];
+  const basicCents = decimalToCents(basic);
+  const allowanceCents = decimalToCents(allowances);
+  const bonusCents = decimalToCents(bonuses);
+  const deductionCents = decimalToCents(deductions);
+  if ([basicCents, allowanceCents, bonusCents, deductionCents].some((amount) => amount < 0)) {
+    throw new Error("Salary amounts cannot be negative.");
+  }
+  return basicCents + allowanceCents + bonusCents - deductionCents;
 }
 
 export function formatSalaryCents(cents: number, currency = "BDT"): string {

@@ -169,7 +169,7 @@ function Payroll() {
         <div><p className="text-xs text-muted-foreground">Net salary</p><p className="mt-1 font-semibold tabular-nums">{formatSalaryCents(Math.round(Number(row.net_salary ?? 0) * 100), company?.currency)}</p></div>
         <div><Badge variant={row.payment_status === "paid" ? "secondary" : "outline"}>{row.payment_status}</Badge><p className="mt-1 text-xs text-muted-foreground">{row.payment_date ? `Paid ${row.payment_date}` : "Not yet recorded as paid"}</p></div>
         {row.payment_status === "paid" ? <p className="text-xs text-muted-foreground">{row.payment_method?.replaceAll("_", " ")}{row.transaction_reference ? ` · ${row.transaction_reference}` : ""}</p> : <Button variant="outline" size="sm" onClick={() => { setPaymentRow(row); setPayment({ date: new Date().toISOString().slice(0, 10), method: "bank_transfer", reference: "" }); }}><Banknote />Record payment</Button>}
-      </article>)}
+      </article>)}</div>
       {payrollQuery.isSuccess && payrollQuery.data.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No payroll records for this branch and period. Generate payroll after setting active employee compensation.</p>}
     </section>
     <Dialog open={!!paymentRow} onOpenChange={(open) => { if (!open) setPaymentRow(null); }}>

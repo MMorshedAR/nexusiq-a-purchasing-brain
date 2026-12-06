@@ -26,11 +26,13 @@ import { Route as AuthenticatedAppBranchesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAppCashFlowRouteImport } from './routes/_authenticated/app.cash-flow'
 import { Route as AuthenticatedAppCommandCenterRouteImport } from './routes/_authenticated/app.command-center'
 import { Route as AuthenticatedAppCompanyProfileRouteImport } from './routes/_authenticated/app.company-profile'
+import { Route as AuthenticatedAppEmployeesRouteImport } from './routes/_authenticated/app.employees'
 import { Route as AuthenticatedAppForecastsRouteImport } from './routes/_authenticated/app.forecasts'
 import { Route as AuthenticatedAppHelpRouteImport } from './routes/_authenticated/app.help'
 import { Route as AuthenticatedAppImportRouteImport } from './routes/_authenticated/app.import'
 import { Route as AuthenticatedAppIntegrationsRouteImport } from './routes/_authenticated/app.integrations'
 import { Route as AuthenticatedAppInventoryRouteImport } from './routes/_authenticated/app.inventory'
+import { Route as AuthenticatedAppPayrollRouteImport } from './routes/_authenticated/app.payroll'
 import { Route as AuthenticatedAppProductsRouteImport } from './routes/_authenticated/app.products'
 import { Route as AuthenticatedAppPurchaseOrdersRouteImport } from './routes/_authenticated/app.purchase-orders'
 import { Route as AuthenticatedAppReorderRouteImport } from './routes/_authenticated/app.reorder'
@@ -134,6 +136,12 @@ const AuthenticatedAppCompanyProfileRoute =
     path: '/company-profile',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppEmployeesRoute =
+  AuthenticatedAppEmployeesRouteImport.update({
+    id: '/employees',
+    path: '/employees',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppForecastsRoute =
   AuthenticatedAppForecastsRouteImport.update({
     id: '/forecasts',
@@ -162,6 +170,11 @@ const AuthenticatedAppInventoryRoute =
     path: '/inventory',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppPayrollRoute = AuthenticatedAppPayrollRouteImport.update({
+  id: '/payroll',
+  path: '/payroll',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppProductsRoute =
   AuthenticatedAppProductsRouteImport.update({
     id: '/products',
@@ -246,11 +259,13 @@ export interface FileRoutesByFullPath {
   '/app/cash-flow': typeof AuthenticatedAppCashFlowRoute
   '/app/command-center': typeof AuthenticatedAppCommandCenterRoute
   '/app/company-profile': typeof AuthenticatedAppCompanyProfileRoute
+  '/app/employees': typeof AuthenticatedAppEmployeesRoute
   '/app/forecasts': typeof AuthenticatedAppForecastsRoute
   '/app/help': typeof AuthenticatedAppHelpRoute
   '/app/import': typeof AuthenticatedAppImportRoute
   '/app/integrations': typeof AuthenticatedAppIntegrationsRoute
   '/app/inventory': typeof AuthenticatedAppInventoryRoute
+  '/app/payroll': typeof AuthenticatedAppPayrollRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
   '/app/purchase-orders': typeof AuthenticatedAppPurchaseOrdersRoute
   '/app/reorder': typeof AuthenticatedAppReorderRoute
@@ -280,11 +295,13 @@ export interface FileRoutesByTo {
   '/app/cash-flow': typeof AuthenticatedAppCashFlowRoute
   '/app/command-center': typeof AuthenticatedAppCommandCenterRoute
   '/app/company-profile': typeof AuthenticatedAppCompanyProfileRoute
+  '/app/employees': typeof AuthenticatedAppEmployeesRoute
   '/app/forecasts': typeof AuthenticatedAppForecastsRoute
   '/app/help': typeof AuthenticatedAppHelpRoute
   '/app/import': typeof AuthenticatedAppImportRoute
   '/app/integrations': typeof AuthenticatedAppIntegrationsRoute
   '/app/inventory': typeof AuthenticatedAppInventoryRoute
+  '/app/payroll': typeof AuthenticatedAppPayrollRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
   '/app/purchase-orders': typeof AuthenticatedAppPurchaseOrdersRoute
   '/app/reorder': typeof AuthenticatedAppReorderRoute
@@ -317,11 +334,13 @@ export interface FileRoutesById {
   '/_authenticated/app/cash-flow': typeof AuthenticatedAppCashFlowRoute
   '/_authenticated/app/command-center': typeof AuthenticatedAppCommandCenterRoute
   '/_authenticated/app/company-profile': typeof AuthenticatedAppCompanyProfileRoute
+  '/_authenticated/app/employees': typeof AuthenticatedAppEmployeesRoute
   '/_authenticated/app/forecasts': typeof AuthenticatedAppForecastsRoute
   '/_authenticated/app/help': typeof AuthenticatedAppHelpRoute
   '/_authenticated/app/import': typeof AuthenticatedAppImportRoute
   '/_authenticated/app/integrations': typeof AuthenticatedAppIntegrationsRoute
   '/_authenticated/app/inventory': typeof AuthenticatedAppInventoryRoute
+  '/_authenticated/app/payroll': typeof AuthenticatedAppPayrollRoute
   '/_authenticated/app/products': typeof AuthenticatedAppProductsRoute
   '/_authenticated/app/purchase-orders': typeof AuthenticatedAppPurchaseOrdersRoute
   '/_authenticated/app/reorder': typeof AuthenticatedAppReorderRoute
@@ -354,11 +373,13 @@ export interface FileRouteTypes {
     | '/app/cash-flow'
     | '/app/command-center'
     | '/app/company-profile'
+    | '/app/employees'
     | '/app/forecasts'
     | '/app/help'
     | '/app/import'
     | '/app/integrations'
     | '/app/inventory'
+    | '/app/payroll'
     | '/app/products'
     | '/app/purchase-orders'
     | '/app/reorder'
@@ -388,11 +409,13 @@ export interface FileRouteTypes {
     | '/app/cash-flow'
     | '/app/command-center'
     | '/app/company-profile'
+    | '/app/employees'
     | '/app/forecasts'
     | '/app/help'
     | '/app/import'
     | '/app/integrations'
     | '/app/inventory'
+    | '/app/payroll'
     | '/app/products'
     | '/app/purchase-orders'
     | '/app/reorder'
@@ -424,11 +447,13 @@ export interface FileRouteTypes {
     | '/_authenticated/app/cash-flow'
     | '/_authenticated/app/command-center'
     | '/_authenticated/app/company-profile'
+    | '/_authenticated/app/employees'
     | '/_authenticated/app/forecasts'
     | '/_authenticated/app/help'
     | '/_authenticated/app/import'
     | '/_authenticated/app/integrations'
     | '/_authenticated/app/inventory'
+    | '/_authenticated/app/payroll'
     | '/_authenticated/app/products'
     | '/_authenticated/app/purchase-orders'
     | '/_authenticated/app/reorder'
@@ -575,6 +600,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppCompanyProfileRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/employees': {
+      id: '/_authenticated/app/employees'
+      path: '/employees'
+      fullPath: '/app/employees'
+      preLoaderRoute: typeof AuthenticatedAppEmployeesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/forecasts': {
       id: '/_authenticated/app/forecasts'
       path: '/forecasts'
@@ -608,6 +640,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory'
       fullPath: '/app/inventory'
       preLoaderRoute: typeof AuthenticatedAppInventoryRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/payroll': {
+      id: '/_authenticated/app/payroll'
+      path: '/payroll'
+      fullPath: '/app/payroll'
+      preLoaderRoute: typeof AuthenticatedAppPayrollRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/products': {
@@ -706,11 +745,13 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppCashFlowRoute: typeof AuthenticatedAppCashFlowRoute
   AuthenticatedAppCommandCenterRoute: typeof AuthenticatedAppCommandCenterRoute
   AuthenticatedAppCompanyProfileRoute: typeof AuthenticatedAppCompanyProfileRoute
+  AuthenticatedAppEmployeesRoute: typeof AuthenticatedAppEmployeesRoute
   AuthenticatedAppForecastsRoute: typeof AuthenticatedAppForecastsRoute
   AuthenticatedAppHelpRoute: typeof AuthenticatedAppHelpRoute
   AuthenticatedAppImportRoute: typeof AuthenticatedAppImportRoute
   AuthenticatedAppIntegrationsRoute: typeof AuthenticatedAppIntegrationsRoute
   AuthenticatedAppInventoryRoute: typeof AuthenticatedAppInventoryRoute
+  AuthenticatedAppPayrollRoute: typeof AuthenticatedAppPayrollRoute
   AuthenticatedAppProductsRoute: typeof AuthenticatedAppProductsRoute
   AuthenticatedAppPurchaseOrdersRoute: typeof AuthenticatedAppPurchaseOrdersRoute
   AuthenticatedAppReorderRoute: typeof AuthenticatedAppReorderRoute
@@ -735,11 +776,13 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppCashFlowRoute: AuthenticatedAppCashFlowRoute,
   AuthenticatedAppCommandCenterRoute: AuthenticatedAppCommandCenterRoute,
   AuthenticatedAppCompanyProfileRoute: AuthenticatedAppCompanyProfileRoute,
+  AuthenticatedAppEmployeesRoute: AuthenticatedAppEmployeesRoute,
   AuthenticatedAppForecastsRoute: AuthenticatedAppForecastsRoute,
   AuthenticatedAppHelpRoute: AuthenticatedAppHelpRoute,
   AuthenticatedAppImportRoute: AuthenticatedAppImportRoute,
   AuthenticatedAppIntegrationsRoute: AuthenticatedAppIntegrationsRoute,
   AuthenticatedAppInventoryRoute: AuthenticatedAppInventoryRoute,
+  AuthenticatedAppPayrollRoute: AuthenticatedAppPayrollRoute,
   AuthenticatedAppProductsRoute: AuthenticatedAppProductsRoute,
   AuthenticatedAppPurchaseOrdersRoute: AuthenticatedAppPurchaseOrdersRoute,
   AuthenticatedAppReorderRoute: AuthenticatedAppReorderRoute,

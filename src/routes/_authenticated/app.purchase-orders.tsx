@@ -30,7 +30,7 @@ function usePOs(companyId?: string) {
     queryKey: ["pos", companyId], enabled: !!companyId,
     queryFn: async () => {
       const { data, error } = await supabase.from("purchase_orders")
-        .select("*, supplier:suppliers(name), warehouse:warehouses(name), items:po_items(id, quantity, unit_cost, product:products(name, sku))")
+        .select("*, supplier:suppliers!purchase_orders_supplier_id_fkey(name), warehouse:warehouses!purchase_orders_warehouse_id_fkey(name), items:po_items!po_items_po_id_fkey(id, quantity, unit_cost, product:products!po_items_product_id_fkey(name, sku))")
         .eq("company_id", companyId!).order("created_at", { ascending: false });
       if (error) throw error;
       return data;

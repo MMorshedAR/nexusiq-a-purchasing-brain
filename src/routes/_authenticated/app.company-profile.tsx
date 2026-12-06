@@ -23,14 +23,14 @@ export const Route = createFileRoute("/_authenticated/app/company-profile")({
 });
 
 function CompanyProfile() {
-  const { company, role, userName } = useWorkspace();
+  const { company, role, userName, isBranchScoped } = useWorkspace();
   const editable = canManageWorkspaceSettings(role);
   const client = useQueryClient();
   const [form, setForm] = useState({ name: "", business_type: "", company_email: "", phone: "", address: "", city: "", country: "", website: "", tax_id: "", registration_number: "" });
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const logo = useQuery({
-    queryKey: ["company-logo", company?.id, company?.logo_path], enabled: !!company?.logo_path,
+    queryKey: ["company-logo", company?.id, company?.logo_path], enabled: !!company?.logo_path && !isBranchScoped,
     queryFn: async () => {
       if (!company?.logo_path) return null;
       const { data, error } = await supabase.storage.from("company-logos").createSignedUrl(company.logo_path, 1800);
@@ -72,6 +72,7 @@ function CompanyProfile() {
   }
 
   if (!company) return null;
+  if (isBranchScoped) return <><PageHeader title="Company Profile" description="Company records are managed by company Owners and Admins." /><p className="border-y py-5 text-sm text-muted-foreground">This page is not available for branch-only accounts.</p></>;
   return <>
     <PageHeader title="Company Profile" description="Company identity, contacts and registration details." />
     <section className="mb-6 flex flex-wrap items-center gap-4 border-y py-5">

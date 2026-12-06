@@ -25,7 +25,7 @@ function SupplierIntel() {
     queryFn: async () => {
       const [s, po, p] = await Promise.all([
         supabase.from("suppliers").select("id, name, lead_time_days, country").eq("company_id", company!.id).order("name"),
-        supabase.from("purchase_orders").select("supplier_id, order_date, expected_date, received_at, status, items:po_items(quantity, unit_cost)").eq("company_id", company!.id),
+        supabase.from("purchase_orders").select("supplier_id, order_date, expected_date, received_at, status, items:po_items!po_items_po_id_fkey(quantity, unit_cost)").eq("company_id", company!.id),
         supabase.from("products").select("id, supplier_id").eq("company_id", company!.id),
       ]);
       const totalProducts = p.data?.length ?? 0;

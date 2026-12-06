@@ -113,6 +113,13 @@
       "when": 1794410168153,
       "tag": "0015_branch_access_and_audit_tightening",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796571628407,
+      "tag": "0016_branch_workspace_company_summary",
+      "breakpoints": true
     }
   ]
 }

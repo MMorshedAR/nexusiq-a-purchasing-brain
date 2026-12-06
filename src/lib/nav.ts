@@ -25,7 +25,6 @@ export type NavPath =
   | "/app/company-profile"
   | "/app/branches"
   | "/app/branch-monitoring"
-  | "/app/branch/$branchId"
   | "/app/employees"
   | "/app/payroll"
   | "/app/integrations"

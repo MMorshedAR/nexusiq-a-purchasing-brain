@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/app")({
 });
 
 function Shell() {
-  const { company, loading, isBranchScoped, branchRole } = useWorkspace();
+  const { company, role, loading, isBranchScoped, branchRole } = useWorkspace();
   const { language, setLanguage, t } = useLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [cmd, setCmd] = useState(false);
@@ -55,12 +55,13 @@ function Shell() {
               if (["branch-monitoring", "employees", "warehouses"].includes(item.slug)) return true;
               return item.slug === "payroll" && branchRole === "admin";
             });
-            if (!items.length) return null;
+            const roleFilteredItems = items.filter((item) => item.slug !== "branches" || role === "owner");
+            if (!roleFilteredItems.length) return null;
             return (
             <SidebarGroup key={g.label}>
               <SidebarGroupLabel>{t(g.label)}</SidebarGroupLabel>
               <SidebarMenu>
-                {items.map((it) => {
+                {roleFilteredItems.map((it) => {
                   const active = it.slug ? pathname.startsWith(it.to) : pathname === "/app" || pathname === "/app/";
                   return (
                     <SidebarMenuItem key={it.slug}>
@@ -87,8 +88,8 @@ function Shell() {
             <Search className="h-4 w-4" /> {t("Search pages…")}<kbd className="ml-auto rounded border px-1.5 text-[10px]">Ctrl K</kbd>
           </Button>
           <div className="ml-auto flex items-center gap-1">
-            <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/app/import" })}><Upload /> <span className="hidden sm:inline">{t("Upload data")}</span></Button>
-            <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/app/command-center" })}><Sparkles /> <span className="hidden sm:inline">{t("Ask Nexus AI")}</span></Button>
+            {!isBranchScoped && <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/app/import" })}><Upload /> <span className="hidden sm:inline">{t("Upload data")}</span></Button>}
+            {!isBranchScoped && <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/app/command-center" })}><Sparkles /> <span className="hidden sm:inline">{t("Ask Nexus AI")}</span></Button>}
             <Button variant="ghost" size="icon" aria-label={t("Language")} title={t("Language")} onClick={() => setLanguage(language === "en" ? "bn" : "en")}><Languages /></Button>
             <Notifications />
             <UserMenu />

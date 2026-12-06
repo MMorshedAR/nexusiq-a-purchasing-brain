@@ -37,7 +37,7 @@ function Reports() {
       if (kind === "inventory") {
         const [stock, products, inventory, warehouses] = await Promise.all([
           loadStock(company.id),
-          supabase.from("products").select("id,sku,name,category,unit,unit_cost,sell_price,reorder_point,lead_time_days,supplier:suppliers(name)").eq("company_id", company.id).order("name"),
+          supabase.from("products").select("id,sku,name,category,unit,unit_cost,sell_price,reorder_point,lead_time_days,supplier:suppliers!products_supplier_id_fkey(name)").eq("company_id", company.id).order("name"),
           supabase.from("inventory").select("product_id,warehouse_id,quantity").eq("company_id", company.id),
           supabase.from("warehouses").select("id,name").eq("company_id", company.id).order("name"),
         ]);
@@ -62,7 +62,7 @@ function Reports() {
         if (result.error) throw result.error;
         return (result.data ?? []).map((r) => ({ Supplier: r.name, Contact: r.contact_name ?? "", Email: r.email ?? "", Phone: r.phone ?? "", Country: r.country ?? "", "Lead time (days)": r.lead_time_days, "Payment terms": r.payment_terms ?? "", "Created at": r.created_at }));
       }
-      const result = await supabase.from("purchase_orders").select("po_number,status,order_date,expected_date,received_at,notes,supplier:suppliers(name),warehouse:warehouses(name),items:po_items(quantity,unit_cost,product:products(sku,name))").eq("company_id", company.id).order("order_date", { ascending: false });
+      const result = await supabase.from("purchase_orders").select("po_number,status,order_date,expected_date,received_at,notes,supplier:suppliers!purchase_orders_supplier_id_fkey(name),warehouse:warehouses!purchase_orders_warehouse_id_fkey(name),items:po_items!po_items_po_id_fkey(quantity,unit_cost,product:products!po_items_product_id_fkey(sku,name))").eq("company_id", company.id).order("order_date", { ascending: false });
       if (result.error) throw result.error;
       return (result.data ?? []).flatMap((order) => {
         const items = order.items ?? [];
