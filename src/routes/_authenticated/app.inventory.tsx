@@ -19,7 +19,8 @@ export const Route = createFileRoute("/_authenticated/app/inventory")({
 });
 
 function Inventory() {
-  const { company, canEdit } = useWorkspace();
+  const { company, canEdit, branchAssignments, isBranchScoped } = useWorkspace();
+  const canEditStock = canEdit || (isBranchScoped && branchAssignments.some((assignment) => assignment.role === "admin" || assignment.role === "manager"));
   const qc = useQueryClient();
   const [filter, setFilter] = useState<"all" | StockStatus>("all");
   const [search, setSearch] = useState("");
@@ -73,7 +74,7 @@ function Inventory() {
                 <TableCell><div className="font-medium">{r.name}</div><div className="tabular text-xs text-muted-foreground">{r.sku}</div></TableCell>
                 {whs.map((w) => (
                   <TableCell key={w.id} className="text-right">
-                    {canEdit ? (
+                    {canEditStock ? (
                       <Input
                         key={`${r.id}-${w.id}-${r.byWarehouse[w.id] ?? 0}`}
                         type="number" min={0} defaultValue={r.byWarehouse[w.id] ?? 0}

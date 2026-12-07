@@ -31,6 +31,15 @@ function BranchMonitoring() {
       ]);
       const error = branches.error ?? employees.error ?? warehouses.error ?? orders.error ?? sales.error;
       if (error) throw error;
+      const warehouseRows = warehouses.data ?? [];
+      const warehouseBranch = new Map(warehouseRows.map((warehouse) => [warehouse.id, warehouse.branch_id]));
+      const warehouseIds = warehouseRows.map((warehouse) => warehouse.id);
+      let inventoryRows: { warehouse_id: string; quantity: number }[] = [];
+      if (warehouseIds.length) {
+        const inventory = await supabase.from("inventory").select("warehouse_id,quantity").eq("company_id", company.id).in("warehouse_id", warehouseIds);
+        if (inventory.error) throw inventory.error;
+        inventoryRows = inventory.data ?? [];
+      }
       return (branches.data ?? []).map((branch) => {
         const branchEmployees = (employees.data ?? []).filter((row) => row.branch_id === branch.id);
         const branchWarehouses = (warehouses.data ?? []).filter((row) => row.branch_id === branch.id);
@@ -41,6 +50,7 @@ function BranchMonitoring() {
           activeEmployees: branchEmployees.filter((employee) => employee.employment_status === "active").length,
           employeeTotal: branchEmployees.length,
           warehouseCount: branchWarehouses.length,
+          stockUnits: inventoryRows.filter((row) => warehouseBranch.get(row.warehouse_id) === branch.id).reduce((sum, row) => sum + row.quantity, 0),
           orderCount: branchOrders.length,
           openOrders: branchOrders.filter((order) => order.status === "draft" || order.status === "approved").length,
           salesCount: branchSales.length,
@@ -58,18 +68,20 @@ function BranchMonitoring() {
   return <>
     <PageHeader title="Branch Monitoring" description="Current branch activity based on recorded company data." />
     {q.isError && <p className="mb-4 text-sm text-destructive">Branch activity could not be loaded. Check your access and try again.</p>}
-    <div className="grid gap-5 border-y py-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-5 border-y py-5 sm:grid-cols-2 xl:grid-cols-5">
       <Metric icon={Building2} label="Active branches" value={formatNumber(active)} />
       <Metric icon={Users} label="Active employees" value={formatNumber(people)} />
       <Metric icon={ArrowDownToLine} label="Open purchase orders" value={formatNumber(openOrders)} />
+      <Metric icon={Boxes} label="Stock units" value={formatNumber(branches.reduce((sum, branch) => sum + branch.stockUnits, 0))} />
       <Metric icon={Boxes} label="Recorded sales" value={formatBDT(sales, company?.currency)} />
     </div>
     <section className="mt-8">
       <div className="flex items-center justify-between gap-4 border-y py-4"><h2 className="font-medium">Locations</h2><span className="text-sm text-muted-foreground">{branches.length} branches</span></div>
-      {q.isLoading ? <p className="py-8 text-sm text-muted-foreground">Loading branch data…</p> : branches.length ? <div className="divide-y">{branches.map((branch) => <article key={branch.id} className="grid gap-3 py-5 md:grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,1fr))] md:items-center">
+      {q.isLoading ? <p className="py-8 text-sm text-muted-foreground">Loading branch data…</p> : branches.length ? <div className="divide-y">{branches.map((branch) => <article key={branch.id} className="grid gap-3 py-5 md:grid-cols-[minmax(0,1.3fr)_repeat(5,minmax(0,1fr))] md:items-center">
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{branch.name}</h3><span className="font-mono text-xs text-muted-foreground">{branch.branch_code}</span><Badge variant={branch.status === "active" ? "secondary" : "outline"}>{branch.status}</Badge></div><p className="mt-1 text-xs text-muted-foreground">Recorded activity: {branch.salesCount} sales · {branch.orderCount} purchase orders</p></div>
         <MiniMetric label="Employees" value={`${branch.activeEmployees} active / ${branch.employeeTotal}`} />
         <MiniMetric label="Warehouses" value={formatNumber(branch.warehouseCount)} />
+        <MiniMetric label="Stock units" value={formatNumber(branch.stockUnits)} />
         <MiniMetric label="Open orders" value={formatNumber(branch.openOrders)} />
         <MiniMetric label="Recorded sales" value={formatBDT(branch.recordedSales, company?.currency)} />
       </article>)}</div> : <p className="py-10 text-center text-sm text-muted-foreground">No branches are available in this workspace.</p>}

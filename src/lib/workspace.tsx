@@ -5,12 +5,14 @@ import type { Tables } from "@/integrations/supabase/types";
 import { claimPendingInvite } from "@/lib/invites";
 
 export type Company = Tables<"companies">;
-export type Membership = { role: string; full_name: string | null; branch_scoped: boolean; company: Company };
+type RestrictedCompanyFields = Pick<Company, "monthly_budget" | "company_email" | "phone" | "address" | "city" | "website" | "tax_id" | "registration_number" | "logo_path">;
+export type WorkspaceCompany = Omit<Company, keyof RestrictedCompanyFields> & Partial<RestrictedCompanyFields>;
+export type Membership = { role: string; full_name: string | null; branch_scoped: boolean; company: WorkspaceCompany };
 export type BranchAssignment = { branch_id: string; company_id: string; role: Tables<"branch_members">["role"]; branch: Pick<Tables<"branches">, "id" | "name" | "status"> };
 
 type Ctx = {
   memberships: Membership[];
-  company: Company | null;
+  company: WorkspaceCompany | null;
   role: string | null;
   canEdit: boolean;
   userEmail: string | null;
@@ -58,9 +60,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       if (!user) throw new Error("Sign in to load your workspace.");
       const { data, error } = await supabase
         .from("company_members")
-        .select("role, full_name, branch_scoped, company:companies(*)")
+        .select("role, full_name, branch_scoped, company_id, company:companies(*)")
         .eq("user_id", user.id);
       if (error) throw error;
+      const enrichedMemberships = await Promise.all((data ?? []).map(async (membership) => {
+        if (!membership.branch_scoped) return membership;
+        const { data: summaries, error: summaryError } = await supabase.rpc("branch_workspace_summary", { _company: membership.company_id });
+        if (summaryError) throw summaryError;
+        const summary = summaries?.[0];
+        if (!summary) throw new Error("Branch workspace details could not be loaded.");
+        const company: WorkspaceCompany = {
+          id: summary.company_id, name: summary.name, slug: summary.slug, business_type: summary.business_type,
+          country: summary.country, currency: summary.currency, created_by: summary.created_by, created_at: summary.created_at,
+          monthly_budget: null, company_email: null, phone: null, address: null, city: null, website: null,
+          tax_id: null, registration_number: null, logo_path: null,
+        };
+        return { ...membership, company };
+      }));
       const { data: assignments, error: assignmentError } = await supabase
         .from("branch_members")
         .select("branch_id, company_id, role, branch:branches(id,name,status)")
@@ -69,7 +85,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       return {
         email: user?.email ?? null,
         name: (user?.user_metadata?.["full_name"] as string) ?? null,
-        memberships: (data ?? []) as unknown as Membership[],
+        memberships: enrichedMemberships as unknown as Membership[],
         branchAssignments: (assignments ?? []) as unknown as BranchAssignment[],
       };
     },

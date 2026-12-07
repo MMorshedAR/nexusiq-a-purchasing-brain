@@ -5,7 +5,7 @@ import { loadStock } from "@/lib/stock";
 import { Bell, Building2, Check, ChevronsUpDown, Languages, LogOut, Search, Sparkles, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
-import { navGroups, allNav } from "@/lib/nav";
+import { navGroups } from "@/lib/nav";
 import { Logo } from "@/components/brand";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu,
@@ -42,6 +42,18 @@ function Shell() {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
+  const visibleNavGroups = navGroups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      if (item.slug === "branches") return role === "owner";
+      if (item.slug === "branch-monitoring") return role === "owner" || isBranchScoped;
+      if (!isBranchScoped) return true;
+      if (["", "employees", "warehouses"].includes(item.slug)) return true;
+      return item.slug === "payroll" && branchRole === "admin";
+    }),
+  })).filter((group) => group.items.length > 0);
+  const accessibleNav = visibleNavGroups.flatMap((group) => group.items);
+
   if (!loading && !company) return <NoWorkspace />;
 
   return (
@@ -49,19 +61,11 @@ function Shell() {
       <Sidebar collapsible="icon">
         <SidebarHeader className="px-3 py-4"><Link to="/app"><Logo className="text-sidebar-accent-foreground" /></Link></SidebarHeader>
         <SidebarContent>
-          {navGroups.map((g) => {
-            const items = g.items.filter((item) => {
-              if (!isBranchScoped) return true;
-              if (["branch-monitoring", "employees", "warehouses"].includes(item.slug)) return true;
-              return item.slug === "payroll" && branchRole === "admin";
-            });
-            const roleFilteredItems = items.filter((item) => item.slug !== "branches" || role === "owner");
-            if (!roleFilteredItems.length) return null;
-            return (
+          {visibleNavGroups.map((g) => (
             <SidebarGroup key={g.label}>
               <SidebarGroupLabel>{t(g.label)}</SidebarGroupLabel>
               <SidebarMenu>
-                {roleFilteredItems.map((it) => {
+                {g.items.map((it) => {
                   const active = it.slug ? pathname.startsWith(it.to) : pathname === "/app" || pathname === "/app/";
                   return (
                     <SidebarMenuItem key={it.slug}>
@@ -77,7 +81,7 @@ function Shell() {
                 })}
               </SidebarMenu>
             </SidebarGroup>
-          );})}
+          ))}
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
@@ -102,7 +106,7 @@ function Shell() {
         <CommandList>
           <CommandEmpty>Nothing found.</CommandEmpty>
           <CommandGroup heading="Pages">
-            {allNav.map((it) => (
+            {accessibleNav.map((it) => (
               <CommandItem key={it.slug} onSelect={() => { setCmd(false); navigate({ to: it.to }); }}>
                 <it.icon /> {t(it.label)}
               </CommandItem>

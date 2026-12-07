@@ -58,7 +58,7 @@ function CompanyProfile() {
         if (uploadError) throw uploadError;
         logoPath = uploadedPath;
       }
-      const { error } = await supabase.from("companies").update({ ...form, business_type: form.business_type || null, company_email: form.company_email || null, phone: form.phone || null, address: form.address || null, city: form.city || null, website: form.website || null, tax_id: form.tax_id || null, registration_number: form.registration_number || null, logo_path: logoPath }).eq("id", company.id).select("id").single();
+      const { error } = await supabase.from("companies").update({ ...form, business_type: form.business_type || null, company_email: form.company_email || null, phone: form.phone || null, address: form.address || null, city: form.city || null, website: form.website || null, tax_id: form.tax_id || null, registration_number: form.registration_number || null, logo_path: logoPath ?? null }).eq("id", company.id).select("id").single();
       if (error) throw error;
       if (uploadedPath && company.logo_path) await supabase.storage.from("company-logos").remove([company.logo_path]);
       setLogoFile(null);

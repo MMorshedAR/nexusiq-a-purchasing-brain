@@ -39,7 +39,8 @@ function usePOs(companyId?: string) {
 }
 
 function POs() {
-  const { company, canEdit } = useWorkspace();
+  const { company, canEdit, branchAssignments, isBranchScoped } = useWorkspace();
+  const canManageBranchOrders = canEdit || (isBranchScoped && branchAssignments.some((assignment) => assignment.role === "admin" || assignment.role === "manager"));
   const cur = company?.currency;
   const q = usePOs(company?.id);
   const [filter, setFilter] = useState("all");
@@ -52,7 +53,7 @@ function POs() {
   return (
     <>
       <PageHeader title="Purchase Orders" description="Draft → Approved → Received. Receiving adds the stock to the chosen warehouse."
-        actions={canEdit && <Button onClick={() => setCreating(true)}><Plus /> New purchase order</Button>} />
+        actions={canManageBranchOrders && <Button onClick={() => setCreating(true)}><Plus /> New purchase order</Button>} />
       <ToggleGroup type="single" value={filter} onValueChange={(v) => setFilter(v || "all")} variant="outline" size="sm" className="mb-4 justify-start">
         {["all", "draft", "approved", "received", "cancelled"].map((s) => <ToggleGroupItem key={s} value={s} className="capitalize">{s}</ToggleGroupItem>)}
       </ToggleGroup>
@@ -87,7 +88,8 @@ function POs() {
 }
 
 function PODetail({ po, onClose, total }: { po: any; onClose: () => void; total: number }) {
-  const { company, canEdit } = useWorkspace();
+  const { company, canEdit, branchAssignments, isBranchScoped } = useWorkspace();
+  const canManagePO = canEdit || (isBranchScoped && branchAssignments.some((assignment) => assignment.branch_id === po.branch_id && (assignment.role === "admin" || assignment.role === "manager")));
   const qc = useQueryClient();
   const done = (msg: string) => { toast.success(msg); qc.invalidateQueries({ queryKey: ["pos"] }); qc.invalidateQueries({ queryKey: ["overview"] }); qc.invalidateQueries({ queryKey: ["planning"] }); };
   const act = useMutation({
@@ -125,7 +127,7 @@ function PODetail({ po, onClose, total }: { po: any; onClose: () => void; total:
           </TableBody>
         </Table>
         {po.notes && <p className="text-sm text-muted-foreground">{po.notes}</p>}
-        {canEdit && (
+        {canManagePO && (
           <DialogFooter className="gap-2">
             {po.status === "draft" && <Button variant="ghost" onClick={() => act.mutate("delete")}>Delete draft</Button>}
             {(po.status === "draft" || po.status === "approved") && <Button variant="outline" onClick={() => act.mutate("cancel")}>Cancel order</Button>}

@@ -83,6 +83,9 @@ function Employees() {
     if (error) toast.error(error.message);
     else { toast.success("Employee status updated."); await qc.invalidateQueries({ queryKey: ["employees", company.id] }); }
   }
+  function canManageEmployee(employee: Employee) {
+    return role === "owner" || branchAssignments.some((assignment) => assignment.branch_id === employee.branch_id && assignment.role === "admin");
+  }
 
   return <>
     <PageHeader title="Employees & Managers" description="People records stay separate from workspace sign-in accounts." />
@@ -111,7 +114,7 @@ function Employees() {
         <div className="min-w-0"><p className="truncate font-medium">{employee.full_name}</p><p className="mt-1 text-xs text-muted-foreground">{employee.employee_code} · {branchNames.get(employee.branch_id) ?? "Branch"}</p></div>
         <div><p className="text-sm">{employee.designation || "—"}</p><p className="text-xs text-muted-foreground">{employee.department || "No department"}</p></div>
         <div><p className="text-sm">{employee.email || employee.phone || "No contact details"}</p><p className="text-xs text-muted-foreground">{employee.employment_type.replaceAll("_", " ")}</p></div>
-        {canManage ? <Select value={employee.employment_status} onValueChange={(value) => void updateStatus(employee, value)}><SelectTrigger aria-label={`Status for ${employee.full_name}`} className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem><SelectItem value="terminated">Terminated</SelectItem><SelectItem value="on_leave">On leave</SelectItem></SelectContent></Select> : <Badge variant={employee.employment_status === "active" ? "secondary" : "outline"}>{employee.employment_status.replaceAll("_", " ")}</Badge>}
+        {canManageEmployee(employee) ? <Select value={employee.employment_status} onValueChange={(value) => void updateStatus(employee, value)}><SelectTrigger aria-label={`Status for ${employee.full_name}`} className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem><SelectItem value="terminated">Terminated</SelectItem><SelectItem value="on_leave">On leave</SelectItem></SelectContent></Select> : <Badge variant={employee.employment_status === "active" ? "secondary" : "outline"}>{employee.employment_status.replaceAll("_", " ")}</Badge>}
       </article>)}
       {!employeesQuery.isLoading && employees.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No employee records match this view.</p>}
     </div>
