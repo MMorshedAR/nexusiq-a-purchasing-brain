@@ -44,6 +44,7 @@ import { Route as AuthenticatedAppSupplierIntelligenceRouteImport } from './rout
 import { Route as AuthenticatedAppSuppliersRouteImport } from './routes/_authenticated/app.suppliers'
 import { Route as AuthenticatedAppTeamRouteImport } from './routes/_authenticated/app.team'
 import { Route as AuthenticatedAppWarehousesRouteImport } from './routes/_authenticated/app.warehouses'
+import { Route as AuthenticatedAppBranchBranchIdRouteImport } from './routes/_authenticated/app.branch.$branchId'
 import { Route as AuthenticatedAppChatThreadIdRouteImport } from './routes/_authenticated/app.chat.$threadId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -236,6 +237,12 @@ const AuthenticatedAppWarehousesRoute =
     path: '/warehouses',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppBranchBranchIdRoute =
+  AuthenticatedAppBranchBranchIdRouteImport.update({
+    id: '/branch/$branchId',
+    path: '/branch/$branchId',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppChatThreadIdRoute =
   AuthenticatedAppChatThreadIdRouteImport.update({
     id: '/chat/$threadId',
@@ -278,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/app/team': typeof AuthenticatedAppTeamRoute
   '/app/warehouses': typeof AuthenticatedAppWarehousesRoute
   '/app/': typeof AuthenticatedAppIndexRoute
+  '/app/branch/$branchId': typeof AuthenticatedAppBranchBranchIdRoute
   '/app/chat/$threadId': typeof AuthenticatedAppChatThreadIdRoute
 }
 export interface FileRoutesByTo {
@@ -314,6 +322,7 @@ export interface FileRoutesByTo {
   '/app/team': typeof AuthenticatedAppTeamRoute
   '/app/warehouses': typeof AuthenticatedAppWarehousesRoute
   '/app': typeof AuthenticatedAppIndexRoute
+  '/app/branch/$branchId': typeof AuthenticatedAppBranchBranchIdRoute
   '/app/chat/$threadId': typeof AuthenticatedAppChatThreadIdRoute
 }
 export interface FileRoutesById {
@@ -353,6 +362,7 @@ export interface FileRoutesById {
   '/_authenticated/app/team': typeof AuthenticatedAppTeamRoute
   '/_authenticated/app/warehouses': typeof AuthenticatedAppWarehousesRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
+  '/_authenticated/app/branch/$branchId': typeof AuthenticatedAppBranchBranchIdRoute
   '/_authenticated/app/chat/$threadId': typeof AuthenticatedAppChatThreadIdRoute
 }
 export interface FileRouteTypes {
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/warehouses'
     | '/app/'
+    | '/app/branch/$branchId'
     | '/app/chat/$threadId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -428,6 +439,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/warehouses'
     | '/app'
+    | '/app/branch/$branchId'
     | '/app/chat/$threadId'
   id:
     | '__root__'
@@ -466,6 +478,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/team'
     | '/_authenticated/app/warehouses'
     | '/_authenticated/app/'
+    | '/_authenticated/app/branch/$branchId'
     | '/_authenticated/app/chat/$threadId'
   fileRoutesById: FileRoutesById
 }
@@ -726,6 +739,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppWarehousesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/branch/$branchId': {
+      id: '/_authenticated/app/branch/$branchId'
+      path: '/branch/$branchId'
+      fullPath: '/app/branch/$branchId'
+      preLoaderRoute: typeof AuthenticatedAppBranchBranchIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/chat/$threadId': {
       id: '/_authenticated/app/chat/$threadId'
       path: '/chat/$threadId'
@@ -764,6 +784,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppTeamRoute: typeof AuthenticatedAppTeamRoute
   AuthenticatedAppWarehousesRoute: typeof AuthenticatedAppWarehousesRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+  AuthenticatedAppBranchBranchIdRoute: typeof AuthenticatedAppBranchBranchIdRoute
   AuthenticatedAppChatThreadIdRoute: typeof AuthenticatedAppChatThreadIdRoute
 }
 
@@ -796,6 +817,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppTeamRoute: AuthenticatedAppTeamRoute,
   AuthenticatedAppWarehousesRoute: AuthenticatedAppWarehousesRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+  AuthenticatedAppBranchBranchIdRoute: AuthenticatedAppBranchBranchIdRoute,
   AuthenticatedAppChatThreadIdRoute: AuthenticatedAppChatThreadIdRoute,
 }
 

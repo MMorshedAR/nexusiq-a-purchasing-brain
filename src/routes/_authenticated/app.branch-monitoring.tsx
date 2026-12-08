@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDownToLine, Boxes, Building2, Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/lib/workspace";
 import { formatBDT, formatNumber } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
@@ -77,13 +78,14 @@ function BranchMonitoring() {
     </div>
     <section className="mt-8">
       <div className="flex items-center justify-between gap-4 border-y py-4"><h2 className="font-medium">Locations</h2><span className="text-sm text-muted-foreground">{branches.length} branches</span></div>
-      {q.isLoading ? <p className="py-8 text-sm text-muted-foreground">Loading branch data…</p> : branches.length ? <div className="divide-y">{branches.map((branch) => <article key={branch.id} className="grid gap-3 py-5 md:grid-cols-[minmax(0,1.3fr)_repeat(5,minmax(0,1fr))] md:items-center">
+      {q.isLoading ? <p className="py-8 text-sm text-muted-foreground">Loading branch data…</p> : branches.length ? <div className="divide-y">{branches.map((branch) => <article key={branch.id} className="grid gap-3 py-5 md:grid-cols-[minmax(0,1.3fr)_repeat(5,minmax(0,1fr))_auto] md:items-center">
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{branch.name}</h3><span className="font-mono text-xs text-muted-foreground">{branch.branch_code}</span><Badge variant={branch.status === "active" ? "secondary" : "outline"}>{branch.status}</Badge></div><p className="mt-1 text-xs text-muted-foreground">Recorded activity: {branch.salesCount} sales · {branch.orderCount} purchase orders</p></div>
         <MiniMetric label="Employees" value={`${branch.activeEmployees} active / ${branch.employeeTotal}`} />
         <MiniMetric label="Warehouses" value={formatNumber(branch.warehouseCount)} />
         <MiniMetric label="Stock units" value={formatNumber(branch.stockUnits)} />
         <MiniMetric label="Open orders" value={formatNumber(branch.openOrders)} />
         <MiniMetric label="Recorded sales" value={formatBDT(branch.recordedSales, company?.currency)} />
+        <Button asChild size="sm" variant="outline"><Link to="/app/branch/$branchId" params={{ branchId: branch.id }}>Open branch</Link></Button>
       </article>)}</div> : <p className="py-10 text-center text-sm text-muted-foreground">No branches are available in this workspace.</p>}
     </section>
   </>;
